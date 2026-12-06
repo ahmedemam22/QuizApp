@@ -39,7 +39,8 @@ class ListGrades(generics.ListAPIView):
 
 
 class ListLevels(generics.ListAPIView):
-    permission_classes = [IsAuthenticated]
+    # Public: the signup screen needs the levels before the user has an account.
+    permission_classes = [AllowAny]
 
     def list(self, request, *args, **kwargs):
         if request.query_params.get("grade_id"):
