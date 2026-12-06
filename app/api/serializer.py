@@ -2,6 +2,7 @@ from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from app.api.utils import options_as_dict, answer_as_key
 from app.models import User, Grade, Level, Quiz, Chapter, Question, StudentQuizzes, StudentAnswers, Ranking, UserLogo
 
 
@@ -177,6 +178,12 @@ class QuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Question
         fields = '__all__'
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["answer"] = answer_as_key(instance.options, instance.answer)
+        data["options"] = options_as_dict(instance.options)
+        return data
 
 
 class QuizSerializer(serializers.ModelSerializer):

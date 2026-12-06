@@ -3,7 +3,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .utils import IsAdmin, IsStudent
+from .utils import IsAdmin, IsStudent, answer_as_key
 from app.api.serializer import RegisterSerializer, LoginSerializer, GradeSerializer, LevelSerializer, ChapterSerializer, \
     QuizSerializer, QuestionSerializer, StudentQuizSerializer, StudentAnswerSerializer, RankingSerializer, \
     UserSerializer, LogoSerializer
@@ -149,7 +149,7 @@ class StudentSolveQuiz(generics.CreateAPIView):
                 mark = 0
                 print("S", question_id.get("question_id"))
                 question = Question.objects.filter(id=question_id.get("question_id")).first()
-                if question_id.get("answer") == question.answer:
+                if question_id.get("answer") in (question.answer, answer_as_key(question.options, question.answer)):
                     mark = question.mark
                 time_in_seconds = question_id.get("time_in_seconds")
                 student_quiz.mark += mark
@@ -164,7 +164,7 @@ class StudentSolveQuiz(generics.CreateAPIView):
             serializer = StudentQuizSerializer(student_quiz)
             question = Question.objects.filter(id=questions_ids[0].get("question_id")).first()
             points = RankingPoints.objects.filter(level=question.chapter.level).first()
-            if student_quiz.mark > (points.points / 2):
+            if points and student_quiz.mark > (points.points / 2):
                 user = student_quiz.user
                 user.points += points.points
                 user.save()
