@@ -168,7 +168,12 @@ class StudentSolveQuiz(generics.CreateAPIView):
                 user = student_quiz.user
                 user.points += points.points
                 user.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            user = student_quiz.user
+            user.refresh_from_db()
+            result = dict(serializer.data)
+            result["total_points"] = user.points
+            result["rank"] = User.objects.filter(points__gt=user.points).count() + 1
+            return Response(result, status=status.HTTP_200_OK)
         else:
             return Response({"error": "You Should Answer First on Questions"}, status=status.HTTP_400_BAD_REQUEST)
 
