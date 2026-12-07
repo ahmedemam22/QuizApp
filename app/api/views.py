@@ -171,6 +171,8 @@ class StudentSolveQuiz(generics.CreateAPIView):
             user = student_quiz.user
             user.refresh_from_db()
             result = dict(serializer.data)
+            result["max_mark"] = sum(
+                q.mark for q in Question.objects.filter(chapter=question.chapter))
             result["total_points"] = user.points
             result["rank"] = User.objects.filter(points__gt=user.points).count() + 1
             return Response(result, status=status.HTTP_200_OK)
