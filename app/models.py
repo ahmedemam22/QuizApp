@@ -3,6 +3,11 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
+def _label(obj, attr):
+    """Text of obj.attr for admin labels, "-" when the relation or value is empty."""
+    return getattr(obj, attr, None) or '-'
+
+
 class TimestampedModel(models.Model):
     """
     Abstract model to contain information about creation/update time.
@@ -93,7 +98,7 @@ class Student(TimestampedModel):
     level = models.ForeignKey(Level, on_delete=models.CASCADE, blank=True, null=True, verbose_name='الصف الدراسي')
 
     def __str__(self):
-        return self.user.username + ' | ' + self.level.level_name
+        return f"{_label(self.user, 'username')} | {_label(self.level, 'level_name')}"
 
 
 class Question(TimestampedModel):
@@ -105,7 +110,7 @@ class Question(TimestampedModel):
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, blank=True, null=True)
 
     def __str__(self):
-        return self.chapter.name + ' | ' + self.question
+        return f"{_label(self.chapter, 'name')} | {self.question or '-'}"
 
 
 class Quiz(TimestampedModel):
@@ -116,7 +121,7 @@ class Quiz(TimestampedModel):
     chapter = models.ForeignKey(Chapter, on_delete=models.CASCADE, blank=True, null=True)
 
     def __str__(self):
-        return self.title + ' | ' + self.chapter.name
+        return f"{self.title or '-'} | {_label(self.chapter, 'name')}"
 
 
 class StudentQuizzes(TimestampedModel):
@@ -126,7 +131,7 @@ class StudentQuizzes(TimestampedModel):
     time_in_seconds = models.IntegerField(default=0)
 
     def __str__(self):
-        return self.user.username + ' | ' + self.quiz.title
+        return f"{_label(self.user, 'username')} | {_label(self.quiz, 'title')}"
 
 
 class StudentAnswers(TimestampedModel):
@@ -137,7 +142,7 @@ class StudentAnswers(TimestampedModel):
     time_in_seconds = models.IntegerField(default=0)
 
     def __str__(self):
-        return self.student_quiz.quiz.title + " | " + self.student_quiz.user.username
+        return str(self.student_quiz or '-')
 
 
 class RankingPoints(TimestampedModel):
@@ -145,7 +150,7 @@ class RankingPoints(TimestampedModel):
     level = models.ForeignKey(Level, on_delete=models.CASCADE, blank=True, null=True)
 
     def __str__(self):
-        return str(self.points) + ' | ' + self.level.level_name
+        return f"{self.points} | {_label(self.level, 'level_name')}"
 
 
 class Ranking(TimestampedModel):
@@ -153,4 +158,4 @@ class Ranking(TimestampedModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, blank=True, null=True)
 
     def __str__(self):
-        return self.student_quiz.user.username + ' | ' + self.student_quiz.quiz.title
+        return str(self.student_quiz or '-')
