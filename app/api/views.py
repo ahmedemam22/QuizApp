@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .utils import IsAdmin, IsStudent, answer_as_key
+from app.points import update_points
 from app.api.serializer import RegisterSerializer, LoginSerializer, GradeSerializer, LevelSerializer, ChapterSerializer, \
     QuizSerializer, QuestionSerializer, StudentQuizSerializer, StudentAnswerSerializer, RankingSerializer, \
     UserSerializer, LogoSerializer
@@ -163,13 +164,8 @@ class StudentSolveQuiz(generics.CreateAPIView):
 
             serializer = StudentQuizSerializer(student_quiz)
             question = Question.objects.filter(id=questions_ids[0].get("question_id")).first()
-            points = RankingPoints.objects.filter(level=question.chapter.level).first()
-            if points and student_quiz.mark > (points.points / 2):
-                user = student_quiz.user
-                user.points += points.points
-                user.save()
             user = student_quiz.user
-            user.refresh_from_db()
+            update_points(user)
             result = dict(serializer.data)
             result["max_mark"] = sum(
                 q.mark for q in Question.objects.filter(chapter=question.chapter))
